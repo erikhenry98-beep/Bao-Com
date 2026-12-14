@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ea580c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Báo Cơm">
+<title>Báo Cơm Theo Team</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px 12px 90px;font-family:system-ui,-apple-system,sans-serif;background:#fff7ed;color:#1e293b;font-size:16px}
+.app{max-width:540px;margin:0 auto}
+.card{background:#fff;border:1px solid #fed7aa;border-radius:16px;padding:14px;margin-bottom:12px}
+.header{background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;padding:14px;border-radius:16px;margin-bottom:12px}
+.header h1{margin:0 0 6px;font-size:20px}
+.meta{font-size:13px;margin-top:3px}
+.bar{display:flex;gap:8px;margin-top:10px}
+.bar button{flex:1;min-height:40px;border:none;border-radius:10px;font-weight:700;font-size:14px;background:rgba(255,255,255,.22);color:#fff}
+.bar button.on{background:#fff;color:#c2410c}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid #fdba74;border-radius:12px;padding:8px 4px;text-align:center;font-size:12px}
+.stat strong{display:block;font-size:20px;color:#c2410c}
+label{display:block;font-weight:600;margin-bottom:6px}
+.field{margin-bottom:12px}
+select,input[type=text],.btn{width:100%;min-height:48px;font-size:16px;border-radius:10px;border:1px solid #cbd5e1;padding:10px 12px;background:#fff;color:#0f172a}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid #86efac;background:#f0fdf4;border-radius:10px;padding:10px 12px;font-weight:700;margin:0}
+.chk input{width:22px;height:22px}
+.btn{border:none;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.6}
+.pri{background:#ea580c;color:#fff}
+.dark{background:#0f172a;color:#fff}
+.item{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff;font-size:14px}
+.item.can{cursor:pointer}
+.item small{color:#64748b}
+.tag{display:inline-block;border-radius:8px;padding:2px 8px;font-weight:700;font-size:12px;margin:6px 6px 0 0}
+.g{background:#dcfce7;color:#166534}.r{background:#ffe4e6;color:#9f1239}.a{background:#fef3c7;color:#92400e}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:rgba(255,255,255,.96);border-top:1px solid #fed7aa}
+.dock>div{max-width:540px;margin:0 auto}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:92%;max-width:420px;background:#0f172a;color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;z-index:9;display:none}
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+.box{background:#fff;border-radius:18px;padding:20px;max-width:340px;width:100%}
+.tip{font-size:13px;color:#78350f;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="mask" id="mask">
+  <div class="box">
+    <h3 style="margin:0 0 8px">Reset danh sách hôm nay?</h3>
+    <p style="margin:0 0 16px;font-size:14px;color:#475569">Dữ liệu báo cơm hôm nay của tất cả các Team sẽ bị xóa.</p>
+    <div class="row"><button type="button" class="btn" id="mNo" style="background:#f1f5f9">Hủy</button><button type="button" class="btn" id="mOk" style="background:#e11d48;color:#fff">Xóa danh sách</button></div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <h1>🍱 Báo Cơm Theo Team</h1>
+    <div class="meta" id="dateLbl"></div>
+    <div class="meta">Làm mới 07:30 sáng hằng ngày - còn <b id="cd">--:--:--</b></div>
+    <div class="meta" id="sync">Đang kết nối dữ liệu chung...</div>
+    <div class="bar">
+      <button type="button" id="tToday" class="on">Hôm nay</button>
+      <button type="button" id="tYest">Hôm qua</button>
+      <button type="button" id="shareBtn">🔗 Chia sẻ</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong id="sDone">0/6</strong>Đã báo</div>
+    <div class="stat"><strong id="sOff">0</strong>Báo nghỉ</div>
+    <div class="stat"><strong id="sSav">0</strong>Suất Mặn</div>
+    <div class="stat"><strong id="sVeg">0</strong>Suất Chay</div>
+  </div>
+
+  <div class="tip hide" id="banner">📜 Đang xem lại danh sách <b>hôm qua</b> (chỉ xem). Bấm "Hôm nay" để quay lại.</div>
+
+  <div class="card" id="formCard">
+    <div class="field">
+      <label for="teamSel">1. Chọn Team</label>
+      <select id="teamSel"></select>
+      <input type="text" id="cTeam" class="hide" maxlength="30" placeholder="Nhập tên Team / Bộ phận" style="margin-top:8px">
+    </div>
+    <div class="field">
+      <label for="repSel">2. Người đại diện báo cơm</label>
+      <select id="repSel"></select>
+      <input type="text" id="cRep" class="hide" maxlength="30" placeholder="Nhập tên người đại diện" style="margin-top:8px">
+    </div>
+    <div class="field">
+      <label>3. Trạng thái và báo nghỉ (0 - 30)</label>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="enough" checked><span>Đủ</span></label>
+        <select id="offSel" aria-label="Báo nghỉ"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label>4. Ghi chú bếp: Mặn / Chay (0 - 30)</label>
+      <div class="row">
+        <select id="savSel" aria-label="Suất Mặn"></select>
+        <select id="vegSel" aria-label="Suất Chay"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="note">Ghi chú thêm</label>
+      <input type="text" id="note" maxlength="100" placeholder="Ví dụ: ít cơm, không hành...">
+    </div>
+    <button type="button" class="btn pri" id="saveBtn">✅ Xác nhận báo cơm</button>
+    <button type="button" class="btn" id="resetBtn" style="margin-top:8px;background:#fff1f2;color:#be123c">↺ Reset danh sách hôm nay</button>
+  </div>
+
+  <div id="teamList"></div>
+
+  <div class="tip"><b>Cài ra màn hình chính như app:</b> mở link bằng Chrome, bấm ⋮ rồi chọn "Thêm vào màn hình chính" (iPhone: Safari, nút Chia sẻ, "Thêm vào MH chính").</div>
+</div>
+
+<div class="dock"><div><button type="button" class="btn dark" id="copyBtn">📋 Sao chép danh sách gửi Zalo</button></div></div>
+
+<script>
+(function () {
+  const DB = "https://bao-com-470f1-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const TEAMS = ["Team Mail", "Team Nike", "Team Adidas", "Team IP khuôn", "Team FE", "Team Hoa"];
+  const SHIFT = 18e5, DAY = 864e5, POLL = 5000; // ngày mới bắt đầu 07:30 giờ Việt Nam
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const p2 = n => String(n).padStart(2, "0");
+  const dayOf = ms => new Date(ms - SHIFT).toISOString().slice(0, 10);
+  const dayFor = v => dayOf(Date.now() - (v === "today" ? 0 : DAY));
+  const fmt = d => d.split("-").reverse().join("/");
+  const hm = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }); };
+
+  const mem = {};
+  const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return k in mem ? mem[k] : d; } };
+  const lsSet = (k, v) => { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  try { // dọn bộ nhớ đệm cũ hơn 3 ngày
+    const old = dayOf(Date.now() - 3 * DAY);
+    for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith("bc_c_") && k.slice(5) < old) localStorage.removeItem(k); }
+  } catch (e) {}
+
+  let view = "today", cloud = lsGet("bc_c_" + dayFor("today"), {}), outbox = lsGet("bc_ob", []);
+  let st = { r: "", w: "" }, lastOk = 0, flushing = false, curDay = dayFor("today");
+
+  let tt;
+  function toast(m) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => { t.style.display = "none"; }, 2800); }
+  const mask = on => { $("mask").style.display = on ? "flex" : "none"; };
+  async function copy(t) {
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} a.remove(); return ok; }
+  }
+
+  async function api(method, path, body) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+    try {
+      const r = await fetch(DB + path + ".json", {
+        method, cache: "no-store", signal: c.signal,
+        headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+  const kind = e => (/HTTP 40[13]/.test(e.message) ? "perm" : "net");
+
+  async function flush() {
+    if (flushing) return;
+    flushing = true;
+    try {
+      for (const j of outbox.slice()) {
+        await api("PUT", "/cycles/" + j.day + "/" + encodeURIComponent(j.team), j.val);
+        outbox = outbox.filter(x => x !== j); lsSet("bc_ob", outbox);
+      }
+      st.w = "";
+    } catch (e) { st.w = kind(e); }
+    flushing = false;
+  }
+
+  async function pull() {
+    const day = dayFor(view);
+    try {
+      if (view === "today") await flush();
+      const d = await api("GET", "/cycles/" + day);
+      if (day !== dayFor(view)) return;
+      cloud = d && typeof d === "object" ? d : {};
+      lsSet("bc_c_" + day, cloud);
+      lastOk = Date.now(); st.r = "";
+    } catch (e) { st.r = kind(e); }
+    render();
+  }
+
+  function data() {
+    const day = dayFor(view), d = Object.assign({}, cloud);
+    if (view === "today") outbox.forEach(j => { if (j.day === day) d[j.team] = j.val; });
+    return d;
+  }
+
+  function syncText() {
+    if (st.r === "perm" || st.w === "perm") return "⛔ Chưa mở quyền trong Firebase Rules";
+    if (st.r) return "⚠️ Mất kết nối, đang dùng dữ liệu lưu trên máy" + (outbox.length ? " (" + outbox.length + " mục chờ gửi)" : "");
+    if (!lastOk) return "Đang kết nối dữ liệu chung...";
+    return "✅ Đã đồng bộ " + new Date(lastOk).toLocaleTimeString("vi-VN", { hour12: false, timeZone: "Asia/Ho_Chi_Minh" }) + (outbox.length ? " - " + outbox.length + " mục chờ gửi" : "");
+  }
+
+  function render() {
+    const t = view === "today", d = data();
+    const keys = TEAMS.concat(Object.keys(d).filter(k => !TEAMS.includes(k)));
+    const rows = keys.filter(k => d[k]);
+    const sum = f => rows.reduce((a, k) => a + (+d[k][f] || 0), 0);
+    $("dateLbl").textContent = (t ? "Hôm nay" : "Hôm qua") + ", " + fmt(dayFor(view));
+    $("sync").textContent = syncText();
+    $("sDone").textContent = rows.length + "/" + TEAMS.length;
+    $("sOff").textContent = sum("off"); $("sSav").textContent = sum("savory"); $("sVeg").textContent = sum("veg");
+    $("tToday").className = t ? "on" : ""; $("tYest").className = t ? "" : "on";
+    $("formCard").classList.toggle("hide", !t);
+    $("banner").classList.toggle("hide", t);
+    $("teamList").innerHTML = keys.map(k => {
+      const it = d[k];
+      if (!it) return '<div class="item"><b>' + esc(k) + '</b> <small>- Chưa báo</small></div>';
+      const off = +it.off || 0, wait = outbox.some(j => j.day === dayFor(view) && j.team === k);
+      return '<div class="item' + (t ? " can" : "") + '" data-k="' + esc(k) + '"><b>' + esc(k) + "</b> <small>(" + esc(it.rep) + ") " + hm(it.updatedAt) + (wait ? " ⏳ chờ gửi" : "") + "</small><br>" +
+        '<span class="tag ' + (off ? "r" : "g") + '">' + (off ? "Nghỉ " + off : "Đủ quân số") + "</span>" +
+        '<span class="tag a">🍖 Mặn ' + (+it.savory || 0) + '</span><span class="tag g">🥗 Chay ' + (+it.veg || 0) + "</span>" +
+        (it.note ? "<br><small>📝 " + esc(it.note) + "</small>" : "") + "</div>";
+    }).join("");
+  }
+
+  /* ---- Form ---- */
+  const nums = Array.from({ length: 31 }, (_, i) => i);
+  $("offSel").innerHTML = nums.map(i => '<option value="' + i + '">' + (i ? "Nghỉ " + i : "Báo nghỉ: 0") + "</option>").join("");
+  $("savSel").innerHTML = nums.map(i => '<option value="' + i + '">Mặn: ' + i + "</option>").join("");
+  $("vegSel").innerHTML = nums.map(i => '<option value="' + i + '">Chay: ' + i + "</option>").join("");
+  const opts = TEAMS.map(t => "<option>" + t + "</option>").join("");
+  $("teamSel").innerHTML = opts + '<option value="__C__">＋ Team / bộ phận khác...</option>';
+  $("repSel").innerHTML = opts + '<option value="__C__">＋ Người đại diện khác...</option>';
+
+  const teamName = () => ($("teamSel").value === "__C__" ? $("cTeam").value.replace(/[.$#\[\]\/]/g, "").trim().slice(0, 30) : $("teamSel").value);
+  const repName = () => ($("repSel").value === "__C__" ? $("cRep").value.trim().slice(0, 30) : $("repSel").value);
+
+  function fill(it) {
+    const rep = it ? it.rep : ($("teamSel").value === "__C__" ? "" : $("teamSel").value), known = TEAMS.includes(rep);
+    $("repSel").value = known ? rep : "__C__";
+    $("cRep").classList.toggle("hide", known); $("cRep").value = known ? "" : rep;
+    $("offSel").value = it ? +it.off || 0 : 0; $("savSel").value = it ? +it.savory || 0 : 0; $("vegSel").value = it ? +it.veg || 0 : 0;
+    $("note").value = it && it.note ? it.note : "";
+    $("enough").checked = !(it && +it.off > 0);
+  }
+  function edit(k) {
+    const known = TEAMS.includes(k);
+    $("teamSel").value = known ? k : "__C__";
+    $("cTeam").classList.toggle("hide", known); $("cTeam").value = known ? "" : k;
+    fill(data()[k]);
+    $("formCard").scrollIntoView({ behavior: "smooth" });
+  }
+  $("teamSel").onchange = () => {
+    const c = $("teamSel").value === "__C__";
+    $("cTeam").classList.toggle("hide", !c);
+    fill(c ? null : data()[$("teamSel").value]);
+  };
+  $("repSel").onchange = () => $("cRep").classList.toggle("hide", $("repSel").value !== "__C__");
+  $("enough").onchange = () => { if ($("enough").checked) $("offSel").value = 0; else if (+$("offSel").value === 0) $("offSel").value = 1; };
+  $("offSel").onchange = () => { $("enough").checked = +$("offSel").value === 0; };
+  $("teamList").onclick = e => { const c = e.target.closest("[data-k]"); if (c && view === "today") edit(c.dataset.k); };
+
+  $("saveBtn").onclick = () => {
+    const team = teamName(), rep = repName();
+    if (!team) return toast("Chọn hoặc nhập tên Team");
+    if (!rep) return toast("Chọn hoặc nhập tên người đại diện");
+    const off = +$("offSel").value, savory = +$("savSel").value, veg = +$("vegSel").value;
+    if (!off && !savory && !veg) return toast("Nhập số suất Mặn hoặc Chay");
+    const day = dayFor("today");
+    const val = { rep, enough: off === 0, off, savory, veg, note: $("note").value.trim().slice(0, 100), updatedAt: new Date().toISOString() };
+    outbox = outbox.filter(j => !(j.day === day && j.team === team));
+    outbox.push({ day, team, val }); lsSet("bc_ob", outbox);
+    toast("Đã lưu " + team + ", đang gửi..."); render();
+    flush().then(pull);
+  };
+
+  $("resetBtn").onclick = () => mask(true);
+  $("mNo").onclick = () => mask(false);
+  $("mOk").onclick = async () => {
+    mask(false);
+    const day = dayFor("today");
+    try {
+      await api("DELETE", "/cycles/" + day);
+      outbox = outbox.filter(j => j.day !== day); lsSet("bc_ob", outbox);
+      cloud = {}; fill(null); toast("🗑️ Đã reset danh sách hôm nay");
+    } catch (e) { toast(kind(e) === "perm" ? "⛔ Chưa mở quyền ghi, kiểm tra Rules" : "❌ Chưa reset được, kiểm tra mạng"); }
+    pull();
+  };
+
+  function setView(v) { if (v === view) return; view = v; cloud = lsGet("bc_c_" + dayFor(v), {}); render(); pull(); }
+  $("tToday").onclick = () => setView("today");
+  $("tYest").onclick = () => setView("yesterday");
+
+  $("shareBtn").onclick = async () => {
+    const u = location.href.split("#")[0].split("?")[0];
+    try { await navigator.share({ title: "Báo Cơm Theo Team", url: u }); }
+    catch (e) { if (e.name !== "AbortError") toast((await copy(u)) ? "🔗 Đã copy link, dán vào Zalo nhé" : "Không copy được link"); }
+  };
+  $("copyBtn").onclick = async () => {
+    const d = data(), keys = TEAMS.concat(Object.keys(d).filter(k => !TEAMS.includes(k)));
+    const lines = ["🍱 BÁO CƠM THEO TEAM " + fmt(dayFor(view))];
+    let sav = 0, veg = 0, off = 0;
+    keys.forEach(k => {
+      const it = d[k];
+      if (!it) { if (TEAMS.includes(k)) lines.push("• " + k + ": Chưa báo"); return; }
+      sav += +it.savory || 0; veg += +it.veg || 0; off += +it.off || 0;
+      lines.push("• " + k + " (" + it.rep + "): " + (+it.off ? "nghỉ " + it.off : "đủ") + " | Mặn " + (+it.savory || 0) + " | Chay " + (+it.veg || 0) + (it.note ? " | " + it.note : ""));
+    });
+    lines.push("----", "TỔNG: Mặn " + sav + " - Chay " + veg + " - Nghỉ " + off);
+    toast((await copy(lines.join("\n"))) ? "📋 Đã copy, dán vào Zalo nhé" : "Không copy được, thử lại");
+  };
+
+  setInterval(() => {
+    const s = Math.floor(((Math.floor((Date.now() - SHIFT) / DAY) + 1) * DAY + SHIFT - Date.now()) / 1000);
+    $("cd").textContent = p2(s / 3600 | 0) + ":" + p2(s % 3600 / 60 | 0) + ":" + p2(s % 60);
+    if (dayFor("today") !== curDay) { curDay = dayFor("today"); cloud = lsGet("bc_c_" + dayFor(view), {}); fill(null); render(); pull(); } // sang ngày mới lúc 07:30
+  }, 1000);
+  setInterval(() => { if (!document.hidden) pull(); }, POLL);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
+
+  fill(null); render(); pull();
+})();
+</script>
+</body>
+</html>
