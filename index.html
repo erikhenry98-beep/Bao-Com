@@ -43,9 +43,89 @@ select,input[type=text],.btn{width:100%;min-height:48px;font-size:16px;border-ra
 .box{background:#fff;border-radius:18px;padding:20px;max-width:340px;width:100%}
 .tip{font-size:13px;color:#78350f;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .hide{display:none!important}
+
+/* ===== GIAO DIỆN TẾT: chỉ có tác dụng khi <body class="tet"> =====
+   Màu: đỏ lì xì #b5121b, đỏ sơn mài #7a0c14, vàng kim #ffd76a / #ecd9a6, nền hoa đào nhạt #fff6f1 */
+.tet-only{display:none}
+body.tet{background:#fff6f1}
+body.tet .tet-only{display:block}
+
+body.tet .header{position:relative;overflow:hidden;color:#fff3d6;background:radial-gradient(130% 100% at 82% 0,#d3202c 0,#b5121b 42%,#7f0e16 100%)}
+body.tet .header::before{content:"";position:absolute;inset:5px;border:1px solid rgba(255,215,106,.55);border-radius:11px;pointer-events:none}
+body.tet .header h1{color:#fff3d6}
+body.tet .meta{color:#ffeab8}
+body.tet .bar button{background:rgba(255,255,255,.12);color:#ffeab8;box-shadow:inset 0 0 0 1px rgba(255,215,106,.5)}
+body.tet .bar button.on{background:#ffd76a;color:#7a0c14;box-shadow:none}
+
+body.tet .tet-garland{width:calc(100% + 16px);height:30px;margin:-8px -8px 0;pointer-events:none}
+body.tet .tet-lantern{position:absolute;top:6px;width:28px;height:49px;transform-origin:50% 0;animation:tetSway 3.6s ease-in-out infinite alternate;pointer-events:none}
+body.tet .tet-l1{left:9px}
+body.tet .tet-l2{right:9px;animation-delay:-1.8s}
+@keyframes tetSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){body.tet .tet-lantern{animation:none}}
+
+body.tet .tet-banner{text-align:center;padding:0 42px 10px}
+@media (max-width:340px){body.tet .tet-banner{padding-left:34px;padding-right:34px}}
+body.tet .tet-banner::after{content:"";display:block;height:1px;margin:10px 14px 0;background:linear-gradient(90deg,transparent,rgba(255,215,106,.75),transparent)}
+body.tet .tet-greet{display:block;white-space:nowrap;font-family:"TetGreet",Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:22px;font-size:clamp(18px,5.9vw,26px);line-height:1.2;color:#ffd76a;text-shadow:0 1px 0 #7a0c14,0 2px 8px rgba(0,0,0,.35)}
+body.tet .tet-sub{display:block;margin-top:3px;font-size:13px;color:#ffeab8}
+
+body.tet .stat{background:#fff;border-color:#ecd9a6}
+body.tet .stat strong{color:#b5121b}
+body.tet .card,body.tet .item{border-color:#ecd9a6}
+body.tet select,body.tet input[type=text]{border-color:#dcc58a}
+body.tet .pri{background:#b5121b;color:#ffe08a;box-shadow:inset 0 0 0 1px rgba(255,215,106,.6)}
+body.tet .pri:active{background:#8f0e16}
+body.tet .dark{background:#5a0b12;color:#ffd76a}
+body.tet .dock{background:rgba(255,250,246,.97);border-top-color:#ecd9a6}
+body.tet .tip{background:#fffdf3;border-color:#ecd9a6;color:#6b4a12}
+body.tet .toast{background:#5a0b12;color:#ffeab8}
+body.tet select:focus-visible,body.tet input:focus-visible,body.tet button:focus-visible{outline:2px solid #b5121b;outline-offset:2px}
+</style>
+<style id="tet-font">
+/* Phông lời chúc: Lora Bold Italic (SIL OFL 1.1), đã cắt nhỏ chỉ còn các chữ cần dùng */
+@font-face{font-family:"TetGreet";font-style:italic;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2")}
 </style>
 </head>
 <body>
+<script>
+/* ===== GIAO DIỆN TẾT: tự bật/tắt theo ngày (giờ Việt Nam) =====
+   until: ngày CUỐI CÙNG còn giao diện Tết (năm-tháng-ngày). Sang ngày kế tiếp trang tự về giao diện thường.
+   day  : mùng 1 Tết Đinh Mùi (06/02/2027), dùng để đếm ngược.
+   Xem thử: thêm ?theme=tet hoặc ?theme=normal vào cuối link. */
+var TET = {
+  until: "2027-02-28",
+  day: "2027-02-06",
+  today: function () { return new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); },
+  on: function () {
+    var q = "";
+    try { q = new URLSearchParams(location.search).get("theme") || ""; } catch (e) {}
+    return q === "tet" ? true : q === "normal" ? false : TET.today() <= TET.until;
+  },
+  apply: function () {
+    try {
+      var on = TET.on(), today = TET.today();
+      document.body.classList.toggle("tet", on);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute("content", on ? "#b5121b" : "#ea580c");
+      var g = document.getElementById("tetGreet"), s = document.getElementById("tetSub");
+      if (!on || !g || !s) return;
+      var d = Math.round((Date.parse(TET.day) - Date.parse(today)) / 864e5);
+      if (d > 0 && d <= 90) {
+        g.textContent = "Đón Xuân Đinh Mùi";
+        s.textContent = d === 1 ? "Ngày mai là mùng 1 Tết" : "Còn " + d + " ngày nữa là Tết";
+      } else if (d === 0) {
+        g.textContent = "Chúc Mừng Năm Mới";
+        s.textContent = "Mùng 1 Tết, vạn sự như ý";
+      } else {
+        g.textContent = "Chúc Mừng Năm Mới";
+        s.textContent = "Chúc cả nhà vạn sự như ý";
+      }
+    } catch (e) {}
+  }
+};
+TET.apply();
+</script>
 <div class="toast" id="toast"></div>
 <div class="mask" id="mask">
   <div class="box">
@@ -57,6 +137,58 @@ select,input[type=text],.btn{width:100%;min-height:48px;font-size:16px;border-ra
 
 <div class="app">
   <div class="header">
+    <svg class="tet-only tet-garland" height="30" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="tetTile" width="96" height="30" patternUnits="userSpaceOnUse">
+          <path d="M0 14C14 8 34 8 48 14S82 20 96 14" fill="none" stroke="#e0a93e" stroke-width="2" stroke-linecap="round"/>
+          <path d="M11.4 10.6 8 5M36.6 10.6 41 5M59.4 17.4 64 24" fill="none" stroke="#e0a93e" stroke-width="1.4" stroke-linecap="round"/>
+          <g fill="#4caf50">
+            <ellipse cx="30" cy="8.8" rx="3.4" ry="1.5" transform="rotate(-30 30 8.8)"/>
+            <ellipse cx="54" cy="16.4" rx="3.4" ry="1.5" transform="rotate(30 54 16.4)"/>
+            <ellipse cx="90" cy="16.4" rx="3.4" ry="1.5" transform="rotate(-25 90 16.4)"/>
+          </g>
+          <g transform="translate(24 9.5)">
+            <g fill="#ffc928">
+              <circle cy="-3.6" r="3"/><circle cy="-3.6" r="3" transform="rotate(72)"/><circle cy="-3.6" r="3" transform="rotate(144)"/><circle cy="-3.6" r="3" transform="rotate(216)"/><circle cy="-3.6" r="3" transform="rotate(288)"/>
+            </g>
+            <circle r="1.8" fill="#d9780c"/>
+          </g>
+          <g transform="translate(72 18.5)">
+            <g fill="#f58fb0">
+              <circle cy="-3.6" r="3"/><circle cy="-3.6" r="3" transform="rotate(72)"/><circle cy="-3.6" r="3" transform="rotate(144)"/><circle cy="-3.6" r="3" transform="rotate(216)"/><circle cy="-3.6" r="3" transform="rotate(288)"/>
+            </g>
+            <circle r="1.7" fill="#c2185b"/>
+          </g>
+          <circle cx="8" cy="5" r="2" fill="#f58fb0"/>
+          <circle cx="41" cy="5" r="2" fill="#ffc928"/>
+          <circle cx="48" cy="14" r="2.2" fill="#ffc928"/>
+          <circle cx="64" cy="24" r="2" fill="#f58fb0"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="30" fill="url(#tetTile)"/>
+    </svg>
+    <svg class="tet-only tet-lantern tet-l1" viewBox="0 0 40 70" aria-hidden="true" focusable="false">
+      <path d="M20 0V9" stroke="#ffd76a" stroke-width="1.6"/>
+      <rect x="12" y="8" width="16" height="5" rx="1.6" fill="#ffd76a"/>
+      <ellipse cx="20" cy="31" rx="17" ry="18" fill="#ee3b45" stroke="#ffd76a" stroke-width="1"/>
+      <path d="M20 13C8 21 8 41 20 49M20 13C32 21 32 41 20 49M20 13V49" fill="none" stroke="#ffd76a" stroke-opacity=".55" stroke-width="1.1"/>
+      <ellipse cx="13.5" cy="24" rx="2.8" ry="6" fill="#fff" fill-opacity=".2"/>
+      <rect x="12" y="48" width="16" height="5" rx="1.6" fill="#ffd76a"/>
+      <path d="M20 53V57M20 57 15 69M20 57V70M20 57 25 69" fill="none" stroke="#ffd76a" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+    <svg class="tet-only tet-lantern tet-l2" viewBox="0 0 40 70" aria-hidden="true" focusable="false">
+      <path d="M20 0V9" stroke="#ffd76a" stroke-width="1.6"/>
+      <rect x="12" y="8" width="16" height="5" rx="1.6" fill="#ffd76a"/>
+      <ellipse cx="20" cy="31" rx="17" ry="18" fill="#ee3b45" stroke="#ffd76a" stroke-width="1"/>
+      <path d="M20 13C8 21 8 41 20 49M20 13C32 21 32 41 20 49M20 13V49" fill="none" stroke="#ffd76a" stroke-opacity=".55" stroke-width="1.1"/>
+      <ellipse cx="13.5" cy="24" rx="2.8" ry="6" fill="#fff" fill-opacity=".2"/>
+      <rect x="12" y="48" width="16" height="5" rx="1.6" fill="#ffd76a"/>
+      <path d="M20 53V57M20 57 15 69M20 57V70M20 57 25 69" fill="none" stroke="#ffd76a" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+    <div class="tet-only tet-banner">
+      <span class="tet-greet" id="tetGreet">Chúc Mừng Năm Mới</span>
+      <span class="tet-sub" id="tetSub"></span>
+    </div>
     <h1>🍱 Báo Cơm Theo Team</h1>
     <div class="meta" id="dateLbl"></div>
     <div class="meta">Làm mới 07:30 sáng hằng ngày - còn <b id="cd">--:--:--</b></div>
@@ -323,5 +455,6 @@ select,input[type=text],.btn{width:100%;min-height:48px;font-size:16px;border-ra
   fill(null); render(); pull();
 })();
 </script>
+<script>TET.apply(); setInterval(TET.apply, 30000);</script>
 </body>
 </html>
