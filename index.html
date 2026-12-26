@@ -253,6 +253,11 @@ TET.apply();
 (function () {
   const DB = "https://bao-com-470f1-default-rtdb.asia-southeast1.firebasedatabase.app";
   const TEAMS = ["Team Mail", "Team Nike", "Team Adidas", "Team IP khuôn", "Team FE", "Team Hoa"];
+  // Người đại diện báo cơm của từng team. Team FE chưa có tên nên giữ nguyên tên team.
+  const REPS = { "Team Mail": "Thuật Thông Thái", "Team Nike": "Cường Cao Cấp", "Team Adidas": "Nhật Nhanh Nhẹn", "Team IP khuôn": "Thành Thẳng Thắn", "Team Hoa": "Minh Mê Muội" };
+  const repOf = t => (Object.prototype.hasOwnProperty.call(REPS, t) ? REPS[t] : t);
+  const REP_LIST = TEAMS.map(repOf);
+  const normRep = r => (TEAMS.includes(r) ? repOf(r) : r); // dữ liệu cũ lưu tên team thì hiển thị tên người
   const SHIFT = 18e5, DAY = 864e5, POLL = 5000; // ngày mới bắt đầu 07:30 giờ Việt Nam
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -350,7 +355,7 @@ TET.apply();
       const it = d[k];
       if (!it) return '<div class="item"><b>' + esc(k) + '</b> <small>- Chưa báo</small></div>';
       const off = +it.off || 0, wait = outbox.some(j => j.day === dayFor(view) && j.team === k);
-      return '<div class="item' + (t ? " can" : "") + '" data-k="' + esc(k) + '"><b>' + esc(k) + "</b> <small>(" + esc(it.rep) + ") " + hm(it.updatedAt) + (wait ? " ⏳ chờ gửi" : "") + "</small><br>" +
+      return '<div class="item' + (t ? " can" : "") + '" data-k="' + esc(k) + '"><b>' + esc(k) + "</b> <small>(" + esc(normRep(it.rep)) + ") " + hm(it.updatedAt) + (wait ? " ⏳ chờ gửi" : "") + "</small><br>" +
         '<span class="tag ' + (off ? "r" : "g") + '">' + (off ? "Nghỉ " + off : "Đủ quân số") + "</span>" +
         '<span class="tag a">🍖 Mặn ' + (+it.savory || 0) + '</span><span class="tag g">🥗 Chay ' + (+it.veg || 0) + "</span>" +
         (it.note ? "<br><small>📝 " + esc(it.note) + "</small>" : "") + "</div>";
@@ -364,13 +369,13 @@ TET.apply();
   $("vegSel").innerHTML = nums.map(i => '<option value="' + i + '">Chay: ' + i + "</option>").join("");
   const opts = TEAMS.map(t => "<option>" + t + "</option>").join("");
   $("teamSel").innerHTML = opts + '<option value="__C__">＋ Team / bộ phận khác...</option>';
-  $("repSel").innerHTML = opts + '<option value="__C__">＋ Người đại diện khác...</option>';
+  $("repSel").innerHTML = REP_LIST.map(r => "<option>" + esc(r) + "</option>").join("") + '<option value="__C__">＋ Người đại diện khác...</option>';
 
   const teamName = () => ($("teamSel").value === "__C__" ? $("cTeam").value.replace(/[.$#\[\]\/]/g, "").trim().slice(0, 30) : $("teamSel").value);
   const repName = () => ($("repSel").value === "__C__" ? $("cRep").value.trim().slice(0, 30) : $("repSel").value);
 
   function fill(it) {
-    const rep = it ? it.rep : ($("teamSel").value === "__C__" ? "" : $("teamSel").value), known = TEAMS.includes(rep);
+    const rep = it ? normRep(it.rep) : ($("teamSel").value === "__C__" ? "" : repOf($("teamSel").value)), known = REP_LIST.includes(rep);
     $("repSel").value = known ? rep : "__C__";
     $("cRep").classList.toggle("hide", known); $("cRep").value = known ? "" : rep;
     $("offSel").value = it ? +it.off || 0 : 0; $("savSel").value = it ? +it.savory || 0 : 0; $("vegSel").value = it ? +it.veg || 0 : 0;
@@ -438,7 +443,7 @@ TET.apply();
       const it = d[k];
       if (!it) { if (TEAMS.includes(k)) lines.push("• " + k + ": Chưa báo"); return; }
       sav += +it.savory || 0; veg += +it.veg || 0; off += +it.off || 0;
-      lines.push("• " + k + " (" + it.rep + "): " + (+it.off ? "nghỉ " + it.off : "đủ") + " | Mặn " + (+it.savory || 0) + " | Chay " + (+it.veg || 0) + (it.note ? " | " + it.note : ""));
+      lines.push("• " + k + " (" + normRep(it.rep) + "): " + (+it.off ? "nghỉ " + it.off : "đủ") + " | Mặn " + (+it.savory || 0) + " | Chay " + (+it.veg || 0) + (it.note ? " | " + it.note : ""));
     });
     lines.push("----", "TỔNG: Mặn " + sav + " - Chay " + veg + " - Nghỉ " + off);
     toast((await copy(lines.join("\n"))) ? "📋 Đã copy, dán vào Zalo nhé" : "Không copy được, thử lại");
